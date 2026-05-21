@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quando a inteligência encontra o caos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0A0A0F;
+    --ink-soft:#12121A;
+    --fg:#EDEDF2;
+    --fg-dim:#9A9AA8;
+    --fg-faint:#5A5A68;
+    --accent:#2DD4BF;
+    --accent-soft:rgba(45,212,191,.14);
+    --line:rgba(255,255,255,.08);
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:var(--ink);
+    color:var(--fg);
+    font-family:var(--body);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:6.5vh 7vw;
+    opacity:0;visibility:hidden;
+    transform:translateY(24px);
+    transition:opacity .55s ease,transform .55s ease;
+    pointer-events:none;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+
+  /* ---- CHAOS texture (atos iniciais) ---- */
+  .slide.chaos{
+    background:
+      repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 9px),
+      radial-gradient(120% 100% at 80% -10%,rgba(45,212,191,.07),transparent 55%),
+      var(--ink);
+    letter-spacing:-.02em;
+  }
+  .slide.order{
+    background:
+      radial-gradient(90% 80% at 50% 120%,rgba(45,212,191,.06),transparent 60%),
+      var(--ink);
+  }
+
+  .kicker{
+    font-family:var(--display);
+    font-size:clamp(1rem,1.3vw,1.3rem);font-weight:600;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:2rem;
+    display:flex;align-items:center;gap:1rem;
+  }
+  .kicker::before{content:"";width:48px;height:2px;background:var(--accent);opacity:.7}
+
+  h1{font-family:var(--display);font-weight:700;line-height:1.02;letter-spacing:-.03em}
+  h2{font-family:var(--display);font-weight:600;line-height:1.06;letter-spacing:-.02em}
+  .t-hero{font-size:clamp(3.4rem,8vw,8rem)}
+  .t-xl{font-size:clamp(2.8rem,6.4vw,6rem)}
+  .t-lg{font-size:clamp(2.4rem,5.2vw,4.6rem)}
+  .lead{font-size:clamp(1.5rem,2.4vw,2.3rem);color:var(--fg-dim);font-weight:300;max-width:48ch;line-height:1.5;margin-top:2rem}
+  .accent{color:var(--accent)}
+  .dim{color:var(--fg-dim)}
+  .faint{color:var(--fg-faint)}
+
+  .sub{font-size:clamp(1.5rem,2.3vw,2.2rem);color:var(--fg-dim);font-weight:300;margin-top:2.4rem;max-width:46ch;line-height:1.5}
+
+  /* section divider */
+  .divider .num{font-family:var(--display);font-size:clamp(7rem,24vw,20rem);font-weight:700;color:var(--accent-soft);line-height:.8;letter-spacing:-.04em}
+  .divider h2{margin-top:-1vh}
+
+  /* two columns */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw;margin-top:3.5vh}
+  .card{
+    border:1px solid var(--line);border-radius:20px;padding:3rem 2.8rem;
+    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);
+  }
+  .card.hi{border-color:rgba(45,212,191,.35);background:linear-gradient(180deg,var(--accent-soft),transparent)}
+  .card h3{font-family:var(--display);font-size:clamp(2rem,3vw,2.8rem);font-weight:600;margin-bottom:.8rem}
+  .card p{color:var(--fg-dim);font-weight:300;line-height:1.5;font-size:clamp(1.25rem,1.8vw,1.6rem)}
+  .card .tag{font-family:var(--display);font-size:clamp(.85rem,1.1vw,1.05rem);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-faint);display:block;margin-bottom:1.2rem}
+
+  /* roles */
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5vw;margin-top:5vh}
+  .role{border-top:3px solid var(--accent);padding-top:1.8rem}
+  .role h3{font-family:var(--display);font-size:clamp(2rem,3.2vw,3rem);font-weight:600;margin-bottom:.9rem}
+  .role p{color:var(--fg-dim);font-weight:300;line-height:1.5;font-size:clamp(1.2rem,1.7vw,1.55rem)}
+
+  /* triangle / economia */
+  .triad{display:flex;gap:2vw;align-items:stretch;margin-top:5vh;flex-wrap:wrap}
+  .triad .node{flex:1;min-width:240px;border:1px solid var(--line);border-radius:18px;padding:2.6rem 2rem;text-align:center}
+  .triad .node .ic{font-family:var(--display);font-size:clamp(.85rem,1.1vw,1.05rem);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:1rem}
+  .triad .node strong{font-family:var(--display);font-size:clamp(1.8rem,2.6vw,2.4rem);font-weight:600;display:block;margin-bottom:.7rem}
+  .triad .node span.d{color:var(--fg-dim);font-weight:300;font-size:clamp(1.15rem,1.6vw,1.5rem);line-height:1.45}
+
+  /* big stat */
+  .stat{display:flex;align-items:baseline;gap:1.5rem;flex-wrap:wrap;margin-top:1vh}
+  .stat .big{font-family:var(--display);font-weight:700;font-size:clamp(4rem,15vw,12rem);line-height:.85;letter-spacing:-.04em}
+  .stat .arrow{font-family:var(--display);font-size:clamp(2rem,6vw,5rem);color:var(--accent)}
+
+  .points{margin-top:3.5vh;display:flex;flex-direction:column;gap:1.8rem;max-width:56ch}
+  .points li{list-style:none;display:flex;gap:1.4rem;font-size:clamp(1.5rem,2.3vw,2.2rem);font-weight:300;color:var(--fg);line-height:1.35}
+  .points li b{color:var(--accent);font-family:var(--display);font-weight:600;flex-shrink:0}
+  .points.cols2{display:grid;grid-template-columns:1fr 1fr;gap:4vh 5vw;max-width:none}
+  .points.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4vw;max-width:none;align-items:start}
+  .points.cols3 li{flex-direction:column;gap:1rem;font-size:clamp(1.2rem,1.6vw,1.65rem)}
+  .points.cols3 li b{font-size:1.4em}
+  .points.defs li{flex-direction:column;gap:.7rem}
+  .points.defs li b{font-size:.58em;letter-spacing:.18em;text-transform:uppercase}
+
+  /* stat em destaque (linha) */
+  .statline{display:flex;align-items:baseline;gap:2.2vw;margin:3.5vh 0 1vh;max-width:80%}
+  .statline .sn{font-family:var(--display);font-weight:700;font-size:clamp(3rem,6vw,5.5rem);color:var(--accent);line-height:.9;flex-shrink:0}
+  .statline .sl{font-size:clamp(1.3rem,1.8vw,1.75rem);color:var(--fg-dim);font-weight:300;line-height:1.4}
+
+  /* slide centralizado (encerramento) */
+  .slide.center{align-items:center;text-align:center}
+  .slide.center .kicker{justify-content:center}
+  .closing-foot{margin-top:6vh;display:flex;flex-direction:column;align-items:center;gap:1rem}
+  .closing-foot::before{content:"";width:60px;height:2px;background:var(--accent);opacity:.7;margin-bottom:1.4rem}
+  .closing-foot .ty{font-family:var(--display);font-size:clamp(1.5rem,2.2vw,2.2rem);font-weight:600;color:var(--fg)}
+  .closing-foot .who{font-size:clamp(1.15rem,1.6vw,1.45rem);color:var(--fg-dim);font-weight:300;letter-spacing:.02em}
+
+  .proof{
+    display:inline-flex;align-items:center;gap:.6rem;
+    font-family:var(--display);font-size:clamp(.9rem,1.2vw,1.15rem);font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink);background:var(--accent);padding:.6rem 1.2rem;border-radius:999px;margin-bottom:2rem;width:max-content;
+  }
+
+  .quote{font-family:var(--display);font-weight:500;font-size:clamp(2.6rem,6.2vw,5.4rem);line-height:1.1;letter-spacing:-.02em;max-width:18ch}
+
+  /* bio com foto — meia tela */
+  .slide.bio-split{padding:0}
+  .bio-grid{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%}
+  .bio-photo{display:flex;align-items:center;justify-content:center;padding:6vh 2vw}
+  .bio-photo img{max-width:74%;max-height:70%;object-fit:contain;display:block;filter:drop-shadow(0 24px 60px rgba(0,0,0,.5))}
+  .bio-text{display:flex;flex-direction:column;justify-content:center;padding:6.5vh 5.5vw}
+  @media(max-width:760px){.bio-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bio-text{padding:5vh 7vw}}
+
+  /* dados de mercado */
+  .datarow{display:flex;gap:4vw;flex-wrap:wrap;margin-top:3vh;align-items:flex-start}
+  .datapoint{flex:1;min-width:240px}
+  .datapoint .n{font-family:var(--display);font-weight:700;font-size:clamp(5rem,13vw,11rem);line-height:.82;letter-spacing:-.04em;color:var(--accent)}
+  .datapoint .l{color:var(--fg-dim);font-weight:300;font-size:clamp(1.4rem,2vw,1.8rem);line-height:1.4;max-width:24ch;margin-top:1.4rem}
+  .source{font-size:clamp(1.1rem,1.5vw,1.45rem);color:var(--fg-faint);margin-top:3.5vh;letter-spacing:.01em;line-height:1.45;max-width:70ch}
+  .source b{color:var(--fg-dim);font-weight:500}
+
+  /* ondas de implementação */
+  .waves{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin-top:5vh;align-items:end}
+  .wave{border:1px solid var(--line);border-radius:18px;padding:2.4rem 2rem;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);display:flex;flex-direction:column;justify-content:flex-end}
+  .wave:nth-child(1){min-height:28vh}
+  .wave:nth-child(2){min-height:38vh}
+  .wave:nth-child(3){min-height:48vh;border-color:rgba(45,212,191,.4);background:linear-gradient(180deg,var(--accent-soft),transparent)}
+  .wave .wn{font-family:var(--display);font-size:clamp(.85rem,1.1vw,1.05rem);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.9rem}
+  .wave h3{font-family:var(--display);font-size:clamp(1.7rem,2.5vw,2.3rem);font-weight:600;margin-bottom:.6rem;line-height:1.05}
+  .wave p{color:var(--fg-dim);font-weight:300;line-height:1.4;font-size:clamp(1.1rem,1.5vw,1.45rem)}
+
+  /* chrome */
+  .progress{position:fixed;left:0;top:0;height:2px;background:var(--accent);width:0;z-index:50;transition:width .4s ease}
+  .counter{position:fixed;right:2.4vw;bottom:2.4vh;font-family:var(--display);font-size:.8rem;letter-spacing:.15em;color:var(--fg-faint);z-index:50}
+  .counter b{color:var(--fg)}
+  .hint{position:fixed;left:2.4vw;bottom:2.4vh;font-size:.72rem;color:var(--fg-faint);z-index:50;letter-spacing:.04em}
+
+  /* notes overlay */
+  .notes{position:fixed;inset:auto 0 0 0;background:rgba(8,8,12,.97);border-top:1px solid var(--line);
+    padding:1.6rem 2.4vw;z-index:60;transform:translateY(110%);transition:transform .35s ease;max-height:42vh;overflow:auto}
+  .notes.show{transform:none}
+  .notes .lbl{font-family:var(--display);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+  .notes p{color:var(--fg-dim);font-weight:300;line-height:1.6;font-size:1rem;max-width:80ch}
+
+  @media(max-width:760px){
+    .cols,.roles{grid-template-columns:1fr}
+    .slide{padding:7vh 7vw}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 — TÍTULO -->
+  <section class="slide chaos" data-notes="Abrir devagar. Deixar o título respirar 3s antes de falar. 'Boa noite. Vou contar a história de uma promessa limpa que encontra uma realidade bagunçada.'">
+    <h1 class="t-hero">Quando a inteligência<br/>encontra o <span class="accent">caos</span></h1>
+    <p class="lead">O desafio de ser AI First no enterprise.</p>
+  </section>
+
+  <!-- 2 — CONTEXTO / QUEM FALA -->
+  <section class="slide chaos bio-split" data-notes="Bio curta — 30s. Estabelecer credibilidade: você vive isso na prática, não é teoria.">
+    <div class="bio-grid">
+      <div class="bio-photo"><img src="assets/luiza-cutout.png" alt="Luiza Sangalli" /></div>
+      <div class="bio-text">
+        <div class="kicker">Quem fala</div>
+        <h2 class="t-lg">Luiza Sangalli</h2>
+        <p class="sub">Head of AI · <span class="accent">B3 — Brasil, Bolsa, Balcão</span>. Mais de 15 anos em tecnologia orientada a produtos digitais, os últimos 5 com foco em inteligência artificial.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3a — DIVISOR 01 -->
+  <section class="slide chaos divider" data-notes="Abertura da primeira parte. Avise que vai começar pela realidade, não pela promessa.">
+    <div class="num">01</div>
+    <h2 class="t-xl">A realidade do enterprise</h2>
+  </section>
+
+  <!-- 3 — CENA DE ABERTURA -->
+  <section class="slide chaos" data-notes="História real anonimizada. Pinte a cena: a demo funcionou lindamente, e aí encontrou o sistema de 2009, a planilha que ninguém pode tocar, o processo que 'sempre foi assim'. Conte como história, não como bullet.">
+    <h2 class="t-xl">A POC funcionou.<br/>O potencial era óbvio.</h2>
+    <p class="lead">Meses depois, ela ainda não tinha chegado à produção. Entre as duas, um <span class="accent">abismo</span>.</p>
+  </section>
+
+  <!-- 4b — DADO DE MERCADO -->
+  <section class="slide chaos" data-notes="Dado de mercado que valida a tese. Cite as fontes em voz alta — a plateia técnica respeita. O ponto: não é pessimismo, é a prova de que o gargalo não é o modelo, é o caos do enterprise. 95% dos pilotos não entregam ROI mensurável; mesmo com ~80% usando IA, só ~5% veem retorno financeiro real.">
+    <div class="kicker">O mercado já provou</div>
+    <div class="datarow">
+      <div class="datapoint">
+        <div class="n">95%</div>
+        <div class="l">dos pilotos de GenAI não entregam ROI mensurável.</div>
+      </div>
+      <div class="datapoint">
+        <div class="n">~5%</div>
+        <div class="l">das empresas veem retorno financeiro real — mesmo com ~80% já usando IA.</div>
+      </div>
+    </div>
+    <p class="source"><b>Fontes:</b> MIT NANDA — <i>The GenAI Divide: State of AI in Business</i> (2025) · McKinsey, <i>State of AI</i> (2025)</p>
+  </section>
+
+  <!-- 5 — OPERAÇÃO E LEGADO -->
+  <section class="slide chaos" data-notes="O peso morto do dia a dia. Não é falta de modelo bom — é gravidade operacional. Cada item: uma frase, um exemplo rápido.">
+    <div class="kicker">A gravidade do enterprise</div>
+    <h2 class="t-lg">O que puxa toda iniciativa <span class="accent">pra baixo</span></h2>
+    <ul class="points cols2">
+      <li><b>01</b><span>Legado que não foi feito pra ser integrado.</span></li>
+      <li><b>02</b><span>Dados espalhados, sem contexto, sem dono.</span></li>
+      <li><b>03</b><span>Operação que não pode parar pra experimentar.</span></li>
+      <li><b>04</b><span>Processos desenhados pra um mundo que não existe mais.</span></li>
+    </ul>
+  </section>
+
+  <!-- 6 — PROVA Nº1 (técnico) -->
+  <section class="slide chaos" data-notes="Momento de prova nº1 — para os técnicos da plateia, sem perder os executivos. A IA é tão boa quanto o contexto que recebe. Legado quebra a IA porque quebra o contexto.">
+    <div class="proof">◆ Prova técnica 01</div>
+    <h2 class="t-lg">Por que a IA <span class="accent">trava</span> no enterprise</h2>
+    <p class="lead">O modelo não é fraco. Ele trava no que encontra pela frente: sistemas que não foram feitos pra conversar e processos pensados para um mundo que não existe mais. Não é um problema de inteligência — é de <span class="accent">fundação</span>.</p>
+  </section>
+
+  <!-- 7 — DIVISOR ATO 2 -->
+  <section class="slide order divider" data-notes="Transição. A partir daqui o deck fica mais limpo — é proposital, acompanha o 'caos → ordem'.">
+    <div class="num">02</div>
+    <h2 class="t-xl">A armadilha mental</h2>
+  </section>
+
+  <!-- 8 — O ERRO Nº1 -->
+  <section class="slide order" data-notes="Frase forte. O maior desperdício em IA não é o modelo caro — é automatizar com perfeição algo que não deveria existir.">
+    <h1 class="quote">O erro nº1: colar IA num processo que <span class="accent">não deveria existir.</span></h1>
+  </section>
+
+  <!-- 9 — MODERNIZAR vs REIMAGINAR -->
+  <section class="slide order" data-notes="O coração do argumento. Modernizar = mesmo processo, mais rápido. Reimaginar = perguntar se o processo deveria existir. A maioria moderniza porque é seguro — e é exatamente por isso que o resultado sai pequeno.">
+    <div class="kicker">A escolha que define tudo</div>
+    <div class="cols">
+      <div class="card">
+        <span class="tag">O caminho confortável</span>
+        <h3>Modernizar</h3>
+        <p>Pego o processo que já existe e coloco IA por cima. Mais rápido. Mais barato. <span class="dim">Ganho marginal.</span></p>
+      </div>
+      <div class="card hi">
+        <span class="tag">O caminho que paga</span>
+        <h3 class="accent">Reimaginar</h3>
+        <p>Pergunto se esse processo deveria existir. Redesenho a partir do que a IA torna possível. <span class="dim">Ganho de ordem de grandeza.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 — DESAFIO DE PROVAR RESULTADO -->
+  <section class="slide order" data-notes="Conectar mentalidade com mensuração. Iniciativas morrem na fase de 'prove que valeu'. Porque você otimizou o processo errado, o ganho aparece diluído e ninguém consegue atribuir.">
+    <div class="kicker">Por que iniciativas morrem</div>
+    <h2 class="t-lg">O desafio de <span class="accent">provar resultado</span></h2>
+    <ul class="points cols3">
+      <li><b>01</b><span>O ganho fica diluído no processo antigo.</span></li>
+      <li><b>02</b><span>Ninguém consegue atribuir o resultado à IA.</span></li>
+      <li><b>03</b><span>Sem prova, não há orçamento. Sem orçamento, morre no piloto.</span></li>
+    </ul>
+  </section>
+
+  <!-- 11 — FRASE PONTE -->
+  <section class="slide order" data-notes="Frase de transição para a próxima parte. Liga mentalidade a medição.">
+    <h1 class="quote">Medir mal é filho de <span class="accent">reimaginar de menos.</span></h1>
+  </section>
+
+  <!-- 12 — DIVISOR ATO 3 -->
+  <section class="slide order divider" data-notes="Início do miolo. ~16 min. Aqui está o playbook. Avise a plateia: 'agora, como se sai disso na prática.'">
+    <div class="num">03</div>
+    <h2 class="t-xl">Como sair do caos</h2>
+  </section>
+
+  <!-- 13 — PESSOAS intro -->
+  <section class="slide order" data-notes="Antes de ferramenta, gente. Adoção é problema humano. Três papéis. Apresente o conceito, depois detalhe cada um.">
+    <div class="kicker">Pessoas</div>
+    <h2 class="t-xl">Adoção não é<br/>um problema de <span class="accent">ferramenta.</span></h2>
+    <p class="lead">É um problema de gente. E gente se organiza em três papéis.</p>
+  </section>
+
+  <!-- 14 — TRÊS PAPÉIS -->
+  <section class="slide order" data-notes="Builders constroem as soluções. Owners são donos do resultado de negócio (não do projeto). Embaixadores espalham, treinam, vencem a resistência cultural. Os três precisam existir juntos — falta de um trava os outros.">
+    <div class="kicker">O modelo humano da adoção</div>
+    <div class="roles">
+      <div class="role"><h3>Builders</h3><p>Quem constrói. Transformam o possível em algo que funciona na operação real.</p></div>
+      <div class="role"><h3>Owners</h3><p>Donos do <span class="accent">resultado</span>, não do projeto. Respondem pelo número, não pela entrega.</p></div>
+      <div class="role"><h3>Embaixadores</h3><p>Quem espalha. Treinam, convencem e vencem a resistência cultural na base.</p></div>
+    </div>
+  </section>
+
+  <!-- 15 — FERRAMENTAS DE ADOÇÃO -->
+  <section class="slide order" data-notes="Pilar 2. Como tirar do piloto e levar à escala. Ferramenta certa reduz o atrito de adoção. Foco: encontro do usuário onde ele já trabalha, não mais uma aba pra abrir.">
+    <div class="kicker">Ferramentas de adoção</div>
+    <h2 class="t-lg">Do piloto à <span class="accent">escala</span></h2>
+    <div class="statline">
+      <span class="sn">90%</span>
+      <span class="sl">dos funcionários já usam IA pessoal no trabalho — só 40% das empresas têm assinatura oficial. A adoção corre na frente da estratégia.</span>
+    </div>
+    <ul class="points cols3">
+      <li><b>—</b><span>Encontre o usuário onde ele já trabalha — não crie mais uma aba.</span></li>
+      <li><b>—</b><span>Atrito baixo vence recurso brilhante.</span></li>
+      <li><b>—</b><span>Adoção que não é medida não é adoção — é esperança.</span></li>
+    </ul>
+    <p class="source"><b>Fonte:</b> MIT NANDA — <i>The GenAI Divide</i> (2025)</p>
+  </section>
+
+  <!-- 16 — A CUNHA: SOFTWARE (prova nº2) -->
+  <section class="slide order" data-notes="Pilar 3 / a cunha. Desenvolvimento de software é o pilar imediato: ROI óbvio, ciclo curto, mensurável. É por onde se começa pra gerar a prova que destrava o resto.">
+    <div class="proof">◆ Prova técnica 02</div>
+    <div class="kicker">Por onde começar</div>
+    <h2 class="t-xl">Software é o<br/><span class="accent">pilar imediato.</span></h2>
+    <p class="lead">É onde o ROI é mais óbvio, o ciclo é mais curto e o ganho é mais fácil de medir. Comece onde a prova é barata.</p>
+    <p class="source"><b>Mas atenção:</b> devs individuais ficam ~20–40% mais rápidos, e o ganho organizacional converge em ~10% — sem reimaginar o pipeline, o gargalo só migra pra revisão. <span class="faint">(Faros AI, 2025)</span></p>
+  </section>
+
+  <!-- 17 — POR QUE SOFTWARE PRIMEIRO -->
+  <section class="slide order" data-notes="Detalhar por que software primeiro. Desenvolvedor adota rápido, o ganho é visível em ciclo de dias, e gera o caso de negócio que financia as iniciativas mais difíceis.">
+    <div class="kicker">Por que começar aqui</div>
+    <ul class="points cols3">
+      <li><b>01</b><span>Adoção rápida — quem constrói entende o valor primeiro.</span></li>
+      <li><b>02</b><span>Ciclo de dias, não trimestres. A prova chega cedo.</span></li>
+      <li><b>03</b><span>Gera o caso de negócio que financia o que é difícil.</span></li>
+    </ul>
+  </section>
+
+  <!-- 20b — ONDAS: VISÃO GERAL -->
+  <section class="slide order" data-notes="O modelo concreto de maturidade. Três ondas que se empilham — uma não substitui a outra, cada uma destrava a próxima. Aponte para a escada: começamos na produtividade, evoluímos para agentes, culminamos em produtos de IA.">
+    <div class="kicker">A trajetória · em 3 ondas</div>
+    <div class="waves">
+      <div class="wave"><span class="wn">Onda 1</span><h3>Gen AI &amp; Produtividade</h3><p>Fazer o mesmo, mais rápido.</p></div>
+      <div class="wave"><span class="wn">Onda 2</span><h3>Estrutura agêntica</h3><p>Delegar o fluxo, não só a tarefa.</p></div>
+      <div class="wave"><span class="wn">Onda 3</span><h3 class="accent">Produtos de IA</h3><p>A IA vira o produto.</p></div>
+    </div>
+    <p class="source"><b>Não se pula etapa:</b> cada onda destrava a próxima — e exige a anterior madura.</p>
+  </section>
+
+  <!-- 20c — ONDA 1 -->
+  <section class="slide order" data-notes="Onda 1, concreta. Copilots no dia a dia. Ganho real mas individual. O teto: o processo continua igual — é exatamente a armadilha do 'modernizar'.">
+    <div class="kicker">Onda 1 · Gen AI &amp; Produtividade</div>
+    <h2 class="t-lg">Copilots no <span class="accent">dia a dia</span></h2>
+    <ul class="points cols2 defs">
+      <li><b>O quê</b><span>Assistentes no fluxo de trabalho — código, texto, análise.</span></li>
+      <li><b>Exemplo</b><span>Dev com Copilot/Cursor; analista resumindo prospectos e atas.</span></li>
+      <li><b>Ganho</b><span>Velocidade individual (~20–40%).</span></li>
+      <li><b>Teto</b><span>O ganho fica preso à pessoa — o processo continua igual.</span></li>
+    </ul>
+  </section>
+
+  <!-- 20d — ONDA 2 -->
+  <section class="slide order" data-notes="Onda 2 — onde mora o salto real. Agentes executam o fluxo ponta a ponta. O processo encolhe, não só a tarefa. E aqui o 'encanamento' do Ato 1 cobra a conta: sem contexto e integração, não há agente.">
+    <div class="kicker">Onda 2 · Estrutura agêntica</div>
+    <h2 class="t-lg">Delegar o <span class="accent">fluxo</span>, não a tarefa</h2>
+    <ul class="points cols2 defs">
+      <li><b>O quê</b><span>Agentes que usam ferramentas, decidem e orquestram ponta a ponta.</span></li>
+      <li><b>Exemplo</b><span>Agente que lê, valida e concilia documentos e gera o parecer; humano trata só a exceção.</span></li>
+      <li><b>Ganho</b><span>O processo encolhe — não só a tarefa.</span></li>
+      <li><b>Exige</b><span>Contexto, integração e guardrails — é aqui que o caos do legado cobra a conta.</span></li>
+    </ul>
+  </section>
+
+  <!-- 20e — ONDA 3 -->
+  <section class="slide order" data-notes="Onda 3 — o destino. IA embarcada na oferta ao cliente, capacidades novas. Deixa de ser eficiência interna e vira receita e diferenciação. Aqui AI First é estratégia, não ferramenta. SUBSTITUA o exemplo por um produto real da B3.">
+    <div class="kicker">Onda 3 · Produtos de IA</div>
+    <h2 class="t-lg">A IA vira o <span class="accent">produto</span></h2>
+    <ul class="points cols2 defs">
+      <li><b>O quê</b><span>IA embarcada na oferta — capacidades que não existiam para o cliente.</span></li>
+      <li><b>Exemplo</b><span>[produto da B3 com IA no core — ex.: insights/analytics ao participante]</span></li>
+      <li><b>Ganho</b><span>Receita e diferenciação, não só eficiência.</span></li>
+      <li><b>Virada</b><span>Aqui AI First é estratégia — não ferramenta.</span></li>
+    </ul>
+  </section>
+
+  <!-- 20f — ECONOMIA: TRIÂNGULO -->
+  <section class="slide order" data-notes="A economia atravessa as três ondas. Três forças amarradas. Você não otimiza uma sem mexer nas outras. Apresente o triângulo, depois o paradoxo no próximo slide.">
+    <div class="kicker">A economia atravessa as ondas</div>
+    <h2 class="t-lg">Custo × Adoção × Mensuração</h2>
+    <div class="triad">
+      <div class="node"><span class="ic">Custo</span><strong>Escala com uso</strong><span class="d">Quanto mais gente usa, mais você paga.</span></div>
+      <div class="node"><span class="ic">Adoção</span><strong>É o objetivo</strong><span class="d">Sem uso amplo, não há resultado.</span></div>
+      <div class="node"><span class="ic">Mensuração</span><strong>Justifica tudo</strong><span class="d">Sem prova, o custo não se sustenta.</span></div>
+    </div>
+  </section>
+
+  <!-- 20g — O PARADOXO -->
+  <section class="slide order" data-notes="O nó estratégico. Sucesso vira problema: adoção sobe → custo sobe → você é obrigado a medir pra justificar. Mensuração deixa de ser 'nice to have'.">
+    <div class="kicker">O paradoxo do sucesso</div>
+    <div class="stat" style="margin-bottom:1rem">
+      <span class="t-lg" style="font-family:var(--display)">Adoção <span class="arrow">↑</span> Custo <span class="arrow">↑</span> Mensuração <span class="accent">obrigatória</span></span>
+    </div>
+    <p class="lead">Quando dá certo, fica caro. E aí medir o resultado deixa de ser opcional — vira a condição pra continuar existindo.</p>
+  </section>
+
+  <!-- 20h — EFICIÊNCIA DE MODELO (prova nº3) -->
+  <section class="slide order" data-notes="Prova técnica 3. Eficiência de modelo não é detalhe de engenharia — é alavanca de negócio. Modelo certo pra cada tarefa, não o maior pra tudo. Custo é problema de produto, não só de infra.">
+    <div class="proof">◆ Prova técnica 03</div>
+    <h2 class="t-lg">Eficiência de modelo é<br/><span class="accent">alavanca de negócio</span></h2>
+    <p class="lead">O modelo mais caro raramente é a resposta certa. Tarefa certa, modelo certo. Custo de IA é decisão de produto — não um problema que se joga pra infra resolver depois.</p>
+  </section>
+
+  <!-- 21 — DIVISOR ATO 4 -->
+  <section class="slide order divider" data-notes="A virada. ~6 min finais. Suba a energia. Tudo até aqui foi pra chegar nesta frase.">
+    <div class="num">04</div>
+    <h2 class="t-xl">A virada</h2>
+  </section>
+
+  <!-- 22 — 3000 = 10000 (impacto) -->
+  <section class="slide order" data-notes="O bordão. Pausa longa antes. Deixe o número na tela em silêncio. Esta é a frase que a plateia leva pra casa.">
+    <div class="kicker">A meta real do AI First</div>
+    <div class="stat">
+      <span class="big accent">3.000</span>
+      <span class="arrow">entregam como</span>
+      <span class="big">10.000</span>
+    </div>
+  </section>
+
+  <!-- 23 — ALAVANCAGEM, NÃO SUBSTITUIÇÃO -->
+  <section class="slide order" data-notes="Desarmar o medo. Não é cortar 7000 pessoas. É dar a 3000 a alavanca pra entregar o que exigiria 10000. Crescimento sem inchaço. Pessoas no topo da capacidade, não substituídas.">
+    <h1 class="quote">Alavancagem.<br/><span class="dim">Não</span> <span class="accent">substituição.</span></h1>
+    <p class="lead">Não se trata de fazer o mesmo com menos gente. Trata-se de dar à mesma gente uma alavanca que antes não existia.</p>
+  </section>
+
+  <!-- 24 — RECAP -->
+  <section class="slide order" data-notes="Recapitular o caminho até o número. Os quatro movimentos. Rápido — 1 min.">
+    <div class="kicker">O caminho até lá</div>
+    <ul class="points cols2">
+      <li><b>01</b><span>Encare o caos — legado e operação são o problema real.</span></li>
+      <li><b>02</b><span>Reimagine, não modernize — e meça o que importa.</span></li>
+      <li><b>03</b><span>Pessoas, ferramentas, a cunha do software, a economia.</span></li>
+      <li><b>04</b><span>Alavancagem: 3.000 entregando como 10.000.</span></li>
+    </ul>
+  </section>
+
+  <!-- 25 — CALL TO ACTION -->
+  <section class="slide order" data-notes="O pedido. Uma ação concreta pra segunda-feira. Não 'adotem IA' — algo específico: escolha um processo e pergunte se ele deveria existir.">
+    <div class="kicker">Segunda-feira de manhã</div>
+    <h2 class="t-xl">Escolha <span class="accent">um</span> processo.<br/>Pergunte se ele deveria existir.</h2>
+    <p class="lead">Não comece pela ferramenta. Comece pela pergunta. O resto é consequência.</p>
+  </section>
+
+  <!-- 26 — ENCERRAMENTO -->
+  <section class="slide order center" data-notes="Slide final. Agradecer. Abrir para perguntas se houver tempo.">
+    <h1 class="t-hero">Obrigada.</h1>
+  </section>
+
+</div>
+
+<div class="counter"><b id="cur">1</b> / <span id="tot">26</span></div>
+<div class="hint">← →  navegar · F tela cheia · N notas</div>
+
+<div class="notes" id="notes">
+  <div class="lbl">Notas do apresentador</div>
+  <p id="noteText">—</p>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const prog=document.getElementById('prog');
+  const cur=document.getElementById('cur');
+  const tot=document.getElementById('tot');
+  const notes=document.getElementById('notes');
+  const noteText=document.getElementById('noteText');
+  let i=0;
+  tot.textContent=slides.length;
+
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    cur.textContent=i+1;
+    noteText.textContent=slides[i].dataset.notes||'—';
+  }
+  function next(){show(i+1)}
+  function prev(){show(i-1)}
+
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key.toLowerCase()==='f'){
+      if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if(e.key.toLowerCase()==='n'){notes.classList.toggle('show');}
+  });
+
+  // click / tap to advance (ignora cliques no painel de notas)
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.clientX < window.innerWidth*0.25) prev(); else next();
+  });
+
+  show(0);
+</script>
+</body>
+</html>
